@@ -19,14 +19,14 @@ func setup(polygon: PackedVector2Array, texture: Texture2D, size: Vector2, unit:
 
 
 func hit(point: Vector2) -> bool:
-	var local := point - position
+	var local := transform.affine_inverse() * point
 	return bounds.has_point(local) and Geometry2D.is_point_in_polygon(local, points)
 
 
 func _draw() -> void:
 	var outline := points.duplicate()
 	outline.append(points[0])
-	var shift := Vector2(0.75, 1.65) * edge_width
+	var shift := transform.basis_xform_inv(Vector2(0.75, 1.65)) * edge_width
 	if lifted:
 		shift *= 2.8
 	draw_set_transform(shift)

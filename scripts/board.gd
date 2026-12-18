@@ -55,7 +55,10 @@ func unit() -> float:
 
 func _sync() -> void:
 	for id in model.order:
-		pieces[id].position = model.offset(id)
+		var pose := model.pose(id)
+		if pieces[id].transform.x != pose.x:
+			pieces[id].queue_redraw()
+		pieces[id].transform = pose
 		pieces[id].visible = not model.solved()
 		pieces[id].move_to_front()
 	complete.visible = model.solved()
@@ -73,7 +76,7 @@ func _update_view() -> void:
 func fit() -> void:
 	var box := Rect2()
 	for piece in pieces:
-		var bounds := Rect2(piece.position + piece.bounds.position, piece.bounds.size)
+		var bounds := piece.transform * piece.bounds
 		box = box.merge(bounds) if box.has_area() else bounds
 	var room := size - Vector2(96, 76)
 	model.zoom = minf(room.x / box.size.x, room.y / box.size.y)
@@ -92,14 +95,36 @@ func world(screen: Vector2) -> Vector2:
 	return model.center + (screen - size * 0.5) / model.zoom
 
 
-func pick(point: Vector2) -> int:
+func _piece_at(point: Vector2) -> int:
 	if model.solved():
 		return -1
 	for i in range(model.count - 1, -1, -1):
 		var id := model.order[i]
 		if pieces[id].hit(point):
-			return model.membership[id]
+			return id
 	return -1
+
+
+func rotate_at(screen: Vector2, reverse: bool) -> bool:
+	if not active or panning or model.solved():
+		return false
+	var cursor := world(screen)
+	var steps := -1 if reverse else 1
+	if dragged >= 0:
+		# Keep the grabbed point under the pointer throughout the drag.
+		cursor = model.offsets[dragged] + grabbed
+		model.rotate_group(dragged, cursor, steps)
+		grabbed = cursor - model.offsets[dragged]
+		_sync()
+		return true
+	var id := _piece_at(cursor)
+	if id < 0:
+		return false
+	var group := model.membership[id]
+	model.rotate_group(group, model.pose(id) * model.piece_center(id), steps)
+	model.raise_group(group)
+	_drop(group)
+	return true
 
 
 func _lift(value: bool) -> void:
@@ -122,9 +147,14 @@ func finish_drag() -> void:
 	if dragged < 0:
 		return
 	_lift(false)
-	var radius := clampf(22.0 / model.zoom, unit() * 0.09, unit() * 0.30)
-	var joined := model.drop(dragged, radius)
+	var group := dragged
 	dragged = -1
+	_drop(group)
+
+
+func _drop(group: int) -> void:
+	var radius := clampf(22.0 / model.zoom, unit() * 0.09, unit() * 0.30)
+	var joined := model.drop(group, radius)
 	_sync()
 	dropped.emit(joined)
 
@@ -146,7 +176,7 @@ func _gui_input(event: InputEvent) -> void:
 			model.center = pan_origin - (event.position - size * 0.5) / model.zoom
 			_update_view()
 		else:
-			mouse_default_cursor_shape = CURSOR_POINTING_HAND if pick(world(event.position)) >= 0 else CURSOR_MOVE
+			mouse_default_cursor_shape = CURSOR_POINTING_HAND if _piece_at(world(event.position)) >= 0 else CURSOR_MOVE
 	accept_event()
 
 
@@ -160,6 +190,8 @@ func _button(event: InputEventMouseButton) -> void:
 		elif panning and key == pan_button:
 			finish_drag()
 		return
+	if key == MOUSE_BUTTON_RIGHT and rotate_at(at, event.shift_pressed):
+		return
 	if dragged >= 0 or panning:
 		return
 	if key in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
@@ -168,7 +200,9 @@ func _button(event: InputEventMouseButton) -> void:
 	if key not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_RIGHT]:
 		return
 	if key == MOUSE_BUTTON_LEFT and not Input.is_key_pressed(KEY_SPACE):
-		dragged = pick(world(at))
+		var id := _piece_at(world(at))
+		if id >= 0:
+			dragged = model.membership[id]
 	if dragged < 0:
 		panning = true
 		pan_origin = world(at)

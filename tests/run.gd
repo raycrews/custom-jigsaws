@@ -28,6 +28,7 @@ func _run() -> void:
 	folder = base.path_join("test-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
 	check(DirAccess.make_dir_recursive_absolute(folder) == OK, "create isolated save folder")
 	_rules()
+	_rotations()
 	_scale()
 	_play()
 	_recovery()
@@ -50,6 +51,7 @@ func _rules() -> void:
 	var p := _make(Vector2i(3, 2), Vector2i(900, 600))
 	check(p.count == 6 and p.offsets.size() == 6, "six independent pieces")
 	for id in 6:
+		p.turns[id] = 0
 		p.offsets[id] = Vector2(1000 * id, 500)
 	p.offsets[2] = p.offsets[3]
 	check(not p.drop(2, 40), "end of one row does not join start of next")
@@ -66,6 +68,38 @@ func _rules() -> void:
 	p.offsets[3] = p.offset(0)
 	check(p.drop(0, 3) and p.solved(), "win anywhere")
 	print("Checked grid adjacency, wrong neighbor, group joins and completion")
+
+
+func _rotations() -> void:
+	for n in [2, 3, 6, 11]:
+		var dealt := _make(Vector2i(n, 1), Vector2i(1200, 360))
+		var distinct := {}
+		for id in n:
+			check(dealt.pose(id).determinant() == 1.0, "front faces up, no reflection")
+			distinct[dealt.turns[id]] = true
+		check(distinct.size() == mini(n, 4), "mixed directions on every deal")
+	var p := _make(Vector2i(3, 2), Vector2i(900, 600))
+	for id in p.count:
+		p.turns[id] = 0
+		p.offsets[id] = Vector2(1500 * id, 200)
+	p.offsets[0] = p.offsets[1]
+	p.turns[0] = 1
+	check(not p.drop(0, 42), "different orientations cannot join at equal offsets")
+	p.turns[1] = 1
+	check(p.drop(0, 42), "a sideways pair can join")
+	var pivot := p.pose(1) * p.piece_center(1)
+	var relative := p.pose(0) * p.piece_center(0) - pivot
+	var original := p.pose(0)
+	for i in 4:
+		p.rotate_group(p.membership[1], pivot, 1)
+		relative = Vector2(-relative.y, relative.x)
+		check((p.pose(1) * p.piece_center(1)).is_equal_approx(pivot), "pivot remains in place")
+		check((p.pose(0) * p.piece_center(0)).is_equal_approx(pivot + relative), "pair stays rigid")
+	check(p.pose(0).is_equal_approx(original), "four rotations return to start")
+	var broken := p.snapshot().duplicate(true)
+	broken.turns[p.membership[1]] = 4
+	check(not Puzzle.new(p.grid, Vector2i(900, 600)).restore(broken), "invalid turns rejected")
+	print("Checked mixed turns, sideways joins, group pivots and face-up rendering")
 
 
 func _scale() -> void:
@@ -101,12 +135,18 @@ func _open() -> void:
 	game.set_process(false)
 
 
-func _mouse(at: Vector2, down: bool) -> void:
+func _mouse(at: Vector2, down: bool, button := MOUSE_BUTTON_LEFT, reverse := false) -> void:
 	var e := InputEventMouseButton.new()
-	e.button_index = MOUSE_BUTTON_LEFT
+	e.button_index = button
+	e.shift_pressed = reverse
 	e.position = at
 	e.pressed = down
 	root.push_input(e, true)
+
+
+func _right_click(at: Vector2, reverse := false) -> void:
+	_mouse(at, true, MOUSE_BUTTON_RIGHT, reverse)
+	_mouse(at, false, MOUSE_BUTTON_RIGHT, reverse)
 
 
 func _drag(start: Vector2, end: Vector2) -> void:
@@ -144,6 +184,16 @@ func _play() -> void:
 	var p: Puzzle = game.model
 	check(p.cuts.horizontal == game.setup.preview.cuts.horizontal, "preview matches pieces")
 	var half := p.cuts.cell / 2
+	for id in [0, 1]:
+		var at := _screen(p.pose(id) * p.piece_center(id))
+		var initial: int = p.turns[id]
+		_right_click(at)
+		check(p.turns[id] == (initial + 1) % 4, "right-click rotates clockwise")
+		_right_click(at, true)
+		check(p.turns[id] == initial, "shift reverses turn")
+		for k in posmod(-initial, 4):
+			_right_click(at)
+		check(p.turns[id] == 0, "piece can be turned upright")
 	var first := _screen(p.offset(0) + half)
 	var near_one := _screen(p.offset(1) + half + Vector2(7, 8))
 	_drag(first, near_one)
@@ -156,6 +206,17 @@ func _play() -> void:
 	_drag(second, second + shift)
 	check((p.offset(0) - before).is_equal_approx(shift / p.zoom) and p.offset(0) == p.offset(1),
 			"grab second member to drag whole pair")
+	var contact := p.piece_center(1) + Vector2(-27, 39)
+	var pointer := _screen(p.pose(1) * contact)
+	_mouse(pointer, true)
+	var key := InputEventKey.new()
+	key.keycode = KEY_R
+	key.pressed = true
+	root.push_input(key, true)
+	_mouse(pointer, false)
+	check(p.turns[p.membership[0]] == 1, "R rotates dragged pair")
+	check(_screen(p.pose(1) * contact).is_equal_approx(pointer), "drag keeps contact under pointer")
+	check(Store.new(folder).resume().puzzle.turns == p.turns, "orientation autosaved")
 	var center := p.center
 	var pan := Vector2(24, -5)
 	var empty: Vector2 = game.board.global_position + Vector2(16, 25)
@@ -194,9 +255,11 @@ func _play() -> void:
 	p = game.model
 	for id in p.offsets:
 		p.offsets[id] = Vector2(54, -80)
+		p.turns[id] = 3
 	game.board.dragged = p.membership[0]
 	game.board.finish_drag()
 	check(game.page == "done" and p.solved(), "game recognizes completion")
+	check(p.turns[p.membership[0]] == 0, "final image appears upright")
 	stopped = p.elapsed
 	game.return_to_game()
 	game.last_tick -= 5000000
@@ -217,3 +280,14 @@ func _recovery() -> void:
 	check(store.recovered and not recovered.is_empty(), "fallback from truncated checkpoint")
 	check(store.checkpoint(recovered.puzzle), "save after recovery")
 	check(not Store.new(folder).resume().is_empty(), "replacement is readable")
+	var old := recovered.puzzle.snapshot() as Dictionary
+	old.erase("turns")
+	old.merge({"version": 1, "name": store.title, "photo": store.photo})
+	var bytes := var_to_bytes(old)
+	handle = FileAccess.open(folder.path_join("current.dat"), FileAccess.WRITE)
+	handle.store_buffer(store._digest(bytes))
+	handle.store_buffer(bytes)
+	handle.close()
+	var migrated := store.resume()
+	check(not store.recovered and migrated.puzzle.snapshot() == recovered.puzzle.snapshot(),
+			"legacy games retain their positions and upright orientation")

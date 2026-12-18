@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Puzzle = preload("res://scripts/puzzle.gd")
-const VERSION := 1
+const VERSION := 2
 const CURRENT := "current.dat"
 const PREVIOUS := "previous.dat"
 
@@ -98,8 +98,15 @@ func _read(path: String) -> Dictionary:
 	if hash != _digest(body):
 		return {}
 	var state = bytes_to_var(body)
-	if not state is Dictionary or state.get("version") != VERSION:
+	if not state is Dictionary or state.get("version") not in [1, VERSION]:
 		return {}
+	if state.version == 1:
+		# Existing games were all upright. Preserve their exact translations.
+		if not state.get("offsets") is Dictionary:
+			return {}
+		state.turns = {}
+		for group in state.offsets:
+			state.turns[group] = 0
 	if not state.get("grid") is Vector2i or not state.get("name") is String:
 		return {}
 	if not state.get("photo") is int or state.photo not in [0, 1]:

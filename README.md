@@ -1,26 +1,30 @@
 # Custom Puzzles
 
-Make an upright jigsaw from a favorite photo and put it together anywhere on the table. Start with the six-piece Alpine Lake puzzle or choose a JPEG, PNG or WebP. Drop a picture into the window to change it. Set each dimension from 1 to 30 for a total of 2 to 900 pieces.
+Make a jigsaw from a favorite photo and put it together anywhere on the table. Start with the six-piece Alpine Lake puzzle or choose a JPEG, PNG or WebP. Drop a picture into the window to change it. Set each dimension from 1 to 30 for a total of 2 to 900 pieces.
 
 ![Custom Puzzles with the six-piece Alpine Lake preview](docs/setup.png)
 
 ## Play
 
 1. Pick your picture, adjust the rows and columns, and select **Start puzzle**. A new game replaces the current save. **Back to puzzle** keeps it.
-2. Drag any piece close to a matching neighbor. Pick up either piece to move the pair. The final join shows the full picture and stops the clock.
+2. New games mix face-up pieces in quarter-turns. Right-click a piece or hover and press **R** to turn it. Drag neighbors together when they face the same way. Pick up either piece to move or rotate a joined group. The final join shows the picture upright and stops the clock.
 3. Quit normally whenever you like. The next launch restores your table automatically, even if you move the source file.
 
 | Action | Control |
 | --- | --- |
 | Move a piece or group | Left drag |
-| Pan the table | Drag a blank area or use the right or middle mouse button |
+| Rotate clockwise | Right-click a piece, or press R while hovering or dragging |
+| Rotate counterclockwise | Hold Shift while rotating |
+| Pan the table | Drag a blank area or use the middle mouse button |
 | Zoom around the pointer | Scroll or pinch |
 | Zoom around the center | + or − |
 | Bring all pieces into view | F |
-| Toggle the reference picture | R |
+| Toggle the reference picture | V |
 | Pause or resume | P |
 | Start another puzzle | N |
 | Dismiss a panel or pause | Esc |
+
+![Six face-up pieces in different orientations](docs/rotation.png)
 
 ## Desktop builds
 
@@ -39,7 +43,7 @@ These are private test builds. Windows code signing is also pending.
 
 ## Local saves
 
-The game works offline. One active puzzle includes a PNG copy of the photo, the cut parameters, group membership and positions, stacking order, zoom, center, and active play time. Images larger than 4,096 pixels on their longest side are reduced proportionally. The original file stays untouched.
+The game works offline. One active puzzle includes a PNG copy of the photo, the cut parameters, group membership, rotations and positions, stacking order, zoom, center, and active play time. Images larger than 4,096 pixels on their longest side are reduced proportionally. The original file stays untouched.
 
 The timer runs while the table is active. It stops for help, setup, pause, minimization, focus loss and completion. The game saves at the start, on every drop, on pause or focus loss, every 15 seconds during play and on normal exit. A checksum protects each checkpoint and the previous checkpoint provides recovery. Two alternating photo slots can retain the preceding picture. To clear all local puzzles and picture copies, close the game and remove its `table` folder.
 
@@ -58,7 +62,7 @@ godot --headless --import
 godot --headless --script res://tests/run.gd
 ```
 
-Tests use an isolated temporary save. They exercise mouse input, snap tolerance, mismatched neighbors, group movement, scene close and reopen after a photo move, active time, completion, recovery, panoramic and portrait layouts, and a 900-piece puzzle.
+Tests use an isolated temporary save. They exercise rotation, saved orientations, legacy upright saves, mouse input, snap tolerance, mismatched neighbors, group movement, scene close and reopen after a photo move, active time, completion, recovery, panoramic and portrait layouts, and a 900-piece puzzle.
 
 To reproduce the exports on macOS or Linux, install the matching Godot export templates and `zip`. Set `GODOT` to the absolute path to the editor executable if needed.
 

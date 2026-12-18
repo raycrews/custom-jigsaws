@@ -16,6 +16,7 @@ var timer_label: Label
 var progress_label: Label
 var zoom_label: Label
 var pause_button: Button
+var rotate_hint: Label
 var reference := Panel.new()
 var thumbnail := TextureRect.new()
 var modal := ColorRect.new()
@@ -115,7 +116,7 @@ func _make_toolbar() -> void:
 	toolbar.add_child(actions)
 	actions.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	Style.place(actions, size.x - 380, 24, 340, 46)
-	Style.place(ui.button(actions, "Reference", "image", toggle_reference, "outline", "Reference (R)"), 0, 0, 158, 46)
+	Style.place(ui.button(actions, "Reference", "image", toggle_reference, "outline", "Reference (V)"), 0, 0, 158, 46)
 	Style.place(ui.button(actions, "New puzzle", "plus", new_puzzle, "small"), 171, 0, 169, 46)
 	var tools := ui.panel(toolbar, ui.box(Color("0a292be8"), 17, Style.BORDER, 8))
 	tools.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -129,6 +130,10 @@ func _make_toolbar() -> void:
 	var hints := ui.button(toolbar, "How to play", "help", help, "quiet")
 	hints.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	Style.place(hints, 26, size.y - 74, 167, 46)
+	rotate_hint = ui.label(toolbar, "Right-click or R to rotate", 16, Style.MUTED, 550,
+			false, HORIZONTAL_ALIGNMENT_RIGHT)
+	rotate_hint.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	Style.place(rotate_hint, size.x - 336, size.y - 74, 292, 46)
 
 
 func _make_reference() -> void:
@@ -223,6 +228,7 @@ func _dropped(joined: bool) -> void:
 
 func _update_status() -> void:
 	pause_button.visible = not model.solved()
+	rotate_hint.visible = not model.solved()
 	progress_label.text = "Complete" if model.solved() else "%d pieces" % model.count
 	_show_time()
 
@@ -257,7 +263,7 @@ func help() -> void:
 	_switch("help")
 	save()
 	_show_dialog("How to play",
-			"Drag pieces together anywhere on the table.\nMatching neighbors snap and move as one.\n\nDrag the table to pan. Scroll or pinch to zoom.\nPress F to fit all pieces and R for the reference.\nPress P to pause. Your progress saves automatically.",
+			"Right-click or press R over a piece to turn it 90°.\nHold Shift to turn the other way.\nDrag matching neighbors together to join them.\nDrag the table to pan. Scroll or pinch to zoom.\nPress F to fit all pieces and V for the reference.\nPress P to pause. Progress saves automatically.",
 			"Got it", "")
 
 
@@ -372,10 +378,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			return_to_game()
 		else:
 			pause()
+	elif page == "table" and event.keycode == KEY_R:
+		if board.dragged >= 0 or get_viewport().gui_get_hovered_control() == board:
+			board.rotate_at(board.get_local_mouse_position(), event.shift_pressed)
 	elif page == "table" and board.dragged < 0:
 		match event.keycode:
 			KEY_F: board.fit()
-			KEY_R: toggle_reference()
+			KEY_V: toggle_reference()
 			KEY_EQUAL, KEY_PLUS, KEY_KP_ADD: _zoom(1.22)
 			KEY_MINUS, KEY_KP_SUBTRACT: _zoom(1.0 / 1.22)
 			KEY_N: new_puzzle()

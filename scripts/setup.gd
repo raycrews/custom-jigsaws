@@ -1,6 +1,6 @@
 extends Control
 
-signal play(image: Image, title: String, grid: Vector2i, seed_value: int)
+signal play(image: Image, title: String, grid: Vector2i, seed_value: int, random_rotation: bool)
 signal cancel
 signal help
 signal alert(message: String)
@@ -18,6 +18,7 @@ var cut_button: Button
 var change_button: Button
 var count_label: Label
 var back_button: Button
+var rotate_pieces := CheckBox.new()
 var start_button: Button
 var note: Label
 var pick := FileDialog.new()
@@ -50,18 +51,33 @@ func _ready() -> void:
 	Style.place(ui.label(form, "or drop a JPG, PNG or WebP here", 16, Style.MUTED, 450,
 			false, HORIZONTAL_ALIGNMENT_CENTER), 0, 150, 362, 26)
 	change_button = ui.button(form, "Use sample", "restart", _sample, "link")
-	Style.place(change_button, 94, 488, 174, 40)
+	Style.place(change_button, 94, 521, 174, 40)
 	Style.place(ui.panel(form, ui.box(Style.BORDER, 0)), 0, 200, 362, 1)
 	Style.place(ui.label(form, "Puzzle size", 21, Style.CREAM, 650), 0, 220, 190, 35)
 	count_label = ui.label(form, "", 18, Style.GOLD, 600, false, HORIZONTAL_ALIGNMENT_RIGHT)
 	Style.place(count_label, 190, 220, 172, 35)
 	_stepper(0, "Columns", 0)
 	_stepper(1, "Rows", 190)
+	form.add_child(rotate_pieces)
+	rotate_pieces.text = "Randomly rotate pieces"
+	rotate_pieces.tooltip_text = "Uncheck to start with every piece upright. You can still turn pieces while playing."
+	rotate_pieces.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	rotate_pieces.add_theme_font_override("font", ui.font(550))
+	rotate_pieces.add_theme_font_size_override("font_size", 17)
+	rotate_pieces.add_theme_color_override("font_color", Style.CREAM)
+	rotate_pieces.add_theme_color_override("font_pressed_color", Style.CREAM)
+	rotate_pieces.add_theme_color_override("checkbox_checked_color", Style.GOLD)
+	rotate_pieces.add_theme_color_override("checkbox_unchecked_color", Style.MUTED)
+	rotate_pieces.add_theme_constant_override("h_separation", 11)
+	rotate_pieces.add_theme_icon_override("checked", ui.icon("checked"))
+	rotate_pieces.add_theme_icon_override("unchecked", ui.icon("unchecked"))
+	rotate_pieces.add_theme_stylebox_override("focus", ui.box(Color.TRANSPARENT, 9, Style.GOLD))
+	Style.place(rotate_pieces, 0, 364, 362, 44)
 	start_button = ui.button(form, "Start puzzle", "arrow", _start, "gold")
-	Style.place(start_button, 0, 383, 362, 60)
+	Style.place(start_button, 0, 420, 362, 60)
 	note = ui.label(form, "Starting replaces your saved puzzle.", 15, Style.MUTED, 450,
 			false, HORIZONTAL_ALIGNMENT_CENTER)
-	Style.place(note, 0, 451, 362, 26)
+	Style.place(note, 0, 488, 362, 26)
 	back_button = ui.button(self, "Back to puzzle", "back", cancel.emit, "quiet")
 	var help_button := ui.button(self, "How to play", "help", help.emit, "quiet")
 	help_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -95,6 +111,7 @@ func _stepper(axis: int, caption_text: String, x: int) -> void:
 
 func show_setup(can_cancel: bool) -> void:
 	show()
+	rotate_pieces.button_pressed = true
 	back_button.visible = can_cancel
 	note.visible = can_cancel
 	if not picture:
@@ -149,7 +166,7 @@ func layout() -> void:
 	var art_height := minf(size.y - 245, 560)
 	var ratio := texture.get_size().aspect()
 	var shown := minf(art_height, art_width / ratio)
-	Style.place(form, left + width - 362, middle - 222, 362, 478)
+	Style.place(form, left + width - 362, middle - 240, 362, 561)
 	Style.place(preview, left, middle - art_height * 0.5 - 15, art_width, art_height)
 	var caption_width := clampf(shown * ratio + 18, 370, art_width + 18)
 	Style.place(caption, left + (art_width - caption_width) / 2, middle + shown * 0.5 + 4, caption_width, 42)
@@ -183,4 +200,4 @@ func _toggle_cuts() -> void:
 
 func _start() -> void:
 	if not start_button.disabled:
-		play.emit(picture, title, grid, seed_value)
+		play.emit(picture, title, grid, seed_value, rotate_pieces.button_pressed)

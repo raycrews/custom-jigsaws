@@ -33,28 +33,20 @@ func _init(dimensions: Vector2i, pixels: Vector2i) -> void:
 	cuts = Cuts.new(grid, size)
 
 
-func deal(rng: RandomNumberGenerator, aspect: float) -> void:
+func deal(rng: RandomNumberGenerator, aspect: float, random_rotation := true) -> void:
 	cuts.randomize_edges(rng)
 	membership.resize(count)
 	for i in count:
 		order.append(i)
 		membership[i] = i
+		turns[i] = 0
 	for i in range(count - 1, 0, -1):
 		var j := rng.randi_range(0, i)
 		var tmp := order[i]
 		order[i] = order[j]
 		order[j] = tmp
-	# Deal from a shuffled set of turns. Even a two-piece deal is mixed.
-	var first := rng.randi_range(0, 3)
-	var step := 1 if rng.randi() % 2 else -1
-	for i in count:
-		turns[order[i]] = posmod(first + i * step, 4)
-	# Assign orientations independently of the order of the slots.
-	for i in range(count - 1, 0, -1):
-		var j := rng.randi_range(0, i)
-		var temp: int = turns[i]
-		turns[i] = turns[j]
-		turns[j] = temp
+	if random_rotation:
+		_shuffle_turns(rng)
 	# The long side can land on either axis. Leave room for tabs and jitter.
 	var unit := minf(cuts.cell.x, cuts.cell.y)
 	var stride := maxf(cuts.cell.x, cuts.cell.y) + unit * 0.69
@@ -74,6 +66,20 @@ func deal(rng: RandomNumberGenerator, aspect: float) -> void:
 		var jitter := Vector2(rng.randf_range(-0.08, 0.08), rng.randf_range(-0.08, 0.08))
 		var rotation: Transform2D = ROTATIONS[turns[id]]
 		offsets[id] = slot * stride + jitter * unit - rotation * piece_center(id)
+
+
+func _shuffle_turns(rng: RandomNumberGenerator) -> void:
+	# Deal from a shuffled set of turns. Even a two-piece deal is mixed.
+	var first := rng.randi_range(0, 3)
+	var step := 1 if rng.randi() % 2 else -1
+	for i in count:
+		turns[order[i]] = posmod(first + i * step, 4)
+	# Assign orientations independently of the order of the slots.
+	for i in range(count - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var temp: int = turns[i]
+		turns[i] = turns[j]
+		turns[j] = temp
 
 
 func origin(id: int) -> Vector2:

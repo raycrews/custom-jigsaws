@@ -163,6 +163,41 @@ func _screen(point: Vector2) -> Vector2:
 	return game.board.table.to_global(point)
 
 
+func _click(control: Control) -> void:
+	var at := control.get_global_rect().get_center()
+	_mouse(at, true)
+	_mouse(at, false)
+
+
+func _test_rotation_choice() -> void:
+	var checkbox: CheckBox = game.setup.rotate_pieces
+	check(checkbox.button_pressed, "random rotation starts checked")
+	_click(checkbox)
+	check(not checkbox.button_pressed, "clicking the label turns off random rotation")
+	game.setup._adjust(0, 1)
+	check(not checkbox.button_pressed, "adjusting columns preserves choice")
+	_click(game.setup.start_button)
+	var puzzle: Puzzle = game.model
+	check(puzzle.count == 8 and puzzle.turns.values().count(0) == puzzle.count,
+			"unchecked deal starts every piece upright")
+	check(puzzle.offsets.size() == puzzle.count, "upright pieces still arrive scattered")
+	var at := _screen(puzzle.pose(0) * puzzle.piece_center(0))
+	_right_click(at)
+	check(puzzle.turns[0] == 1, "right-click still rotates after an upright deal")
+	_mouse(at, true)
+	var key := InputEventKey.new()
+	key.keycode = KEY_R
+	key.pressed = true
+	root.push_input(key, true)
+	_mouse(at, false)
+	check(puzzle.turns[0] == 2, "R still rotates after an upright deal")
+	check(Store.new(folder).resume().puzzle.turns == puzzle.turns, "upright deal saves manual turns")
+	game.new_puzzle()
+	check(checkbox.button_pressed, "next new puzzle defaults to checked")
+	game.setup._adjust(0, -1)
+	print("Checked rotation option, upright deal and both manual controls")
+
+
 func _play() -> void:
 	var path := folder.path_join("input.png")
 	var image := Image.create(480, 320, false, Image.FORMAT_RGB8)
@@ -172,16 +207,16 @@ func _play() -> void:
 	_open()
 	check(game.page == "setup", "new player starts at setup")
 	game._files_dropped(PackedStringArray([path]))
+	_test_rotation_choice()
 	game.setup.seed_value = 437
 	game.setup._refresh()
-	var start: Vector2 = game.setup.start_button.get_global_rect().get_center()
-	_mouse(start, true)
-	_mouse(start, false)
+	_click(game.setup.start_button)
 	check(game.page == "table", "start from UI")
 	if game.model == null:
 		game.free()
 		return
 	var p: Puzzle = game.model
+	check(p.turns.values().count(0) < p.count, "checked deal mixes orientations")
 	check(p.cuts.horizontal == game.setup.preview.cuts.horizontal, "preview matches pieces")
 	var half := p.cuts.cell / 2
 	for id in [0, 1]:

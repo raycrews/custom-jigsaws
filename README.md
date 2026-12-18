@@ -7,7 +7,7 @@ Make a jigsaw from a favorite photo and put it together anywhere on the table. S
 ## Play
 
 1. Pick your picture, adjust the rows and columns, and select **Start puzzle**. A new game replaces the current save. **Back to puzzle** keeps it.
-2. New games mix face-up pieces in quarter-turns. Right-click a piece or hover and press **R** to turn it. Drag neighbors together when they face the same way. Pick up either piece to move or rotate a joined group. The final join shows the picture upright and stops the clock.
+2. **Randomly rotate pieces** is checked by default. Uncheck it to start with all pieces upright. Either way, you can right-click a piece or hover and press **R** to turn it. Drag neighbors together when they face the same way. Pick up either piece to move or rotate a joined group. The final join shows the picture upright and stops the clock.
 3. Quit normally whenever you like. The next launch restores your table automatically, even if you move the source file.
 
 | Action | Control |

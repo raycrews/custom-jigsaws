@@ -187,11 +187,11 @@ func new_puzzle() -> void:
 	setup.show_setup(model != null)
 
 
-func start(image: Image, title: String, grid: Vector2i, seed_value: int) -> void:
+func start(image: Image, title: String, grid: Vector2i, seed_value: int, random_rotation: bool) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = seed_value
 	var next := Puzzle.new(grid, image.get_size())
-	next.deal(random, board.size.aspect())
+	next.deal(random, board.size.aspect(), random_rotation)
 	var previous := model
 	var old_texture := thumbnail.texture
 	model = next

@@ -71,10 +71,17 @@ jobs:
           compression-level: 0
       - name: Install and launch the Flatpak
         run: |
+          set -euo pipefail
           flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak --user install --noninteractive --no-related flathub org.freedesktop.Platform//25.08
           flatpak --user install --noninteractive --no-related --bundle dist/CustomJigsaws-linux-x86_64.flatpak
-          dbus-run-session -- flatpak run --user io.github.raycrews.CustomPuzzles --headless --quit-after 8 --verbose 2>&1 | tee "$RUNNER_TEMP/smoke.log"
+          app=io.github.raycrews.CustomJigsaws
+          share="$(flatpak info --user --show-location "$app")/files/share"
+          grep -Fx "Icon=$app" "$share/applications/$app.desktop"
+          test -s "$share/icons/hicolor/scalable/apps/$app.svg"
+          sha256sum dist/CustomJigsaws-linux-x86_64.flatpak
+          dbus-run-session -- flatpak run "$app" --headless --quit-after 8 --verbose 2>&1 | tee "$RUNNER_TEMP/smoke.log"
+          grep -F "Godot Engine" "$RUNNER_TEMP/smoke.log"
           if grep -E 'SCRIPT ERROR|^ERROR:' "$RUNNER_TEMP/smoke.log"; then exit 1; fi
 
   windows:

@@ -2,7 +2,7 @@
 # Package the already exported x86_64 Godot executable. No compiler or SDK required.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-app=io.github.raycrews.CustomPuzzles
+app=io.github.raycrews.CustomJigsaws
 runtime=25.08
 mkdir -p dist
 work=$(mktemp -d)

@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Fetch verified Godot editor and templates
@@ -40,12 +40,12 @@ jobs:
           if grep -E 'SCRIPT ERROR|^ERROR:' "$RUNNER_TEMP/export.log"; then exit 1; fi
           build/linux/custom-puzzles --headless --quit-after 8 --log-file "$RUNNER_TEMP/game.log"
           if grep -E 'SCRIPT ERROR|^ERROR:' "$RUNNER_TEMP/game.log"; then exit 1; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Windows
           path: dist/CustomPuzzles-windows-x86_64.zip
           compression-level: 0
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macOS
           path: dist/CustomPuzzles-macos-universal.zip
@@ -55,7 +55,7 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends flatpak dbus-x11
           bash packaging/flatpak.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Linux-Flatpak
           path: dist/*.flatpak
@@ -74,10 +74,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: Windows
           path: package

@@ -38,7 +38,8 @@ func font(weight: int, serif := false) -> FontVariation:
 	if not fonts.has(key):
 		var face := FontVariation.new()
 		face.base_font = SERIF if serif else SANS
-		face.variation_opentype = {"wght": weight, "opsz": 42 if serif else 16}
+		# Use numeric OpenType tags for weight (wght) and optical size (opsz).
+		face.variation_opentype = {0x77676874: weight, 0x6f70737a: 42 if serif else 16}
 		fonts[key] = face
 	return fonts[key]
 
@@ -107,7 +108,6 @@ func button(parent: Node, message: String, key: String, action: Callable,
 			node.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if not message.is_empty() and not key.is_empty():
 		node.expand_icon = false
-		# Keep the glyph and text together even for wide action buttons.
 		node.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var bg := FIELD
 	var stroke := BORDER

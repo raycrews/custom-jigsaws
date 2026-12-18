@@ -28,9 +28,9 @@ Make a jigsaw from a favorite photo and put it together anywhere on the table. S
 
 ## Desktop builds
 
-Download a package from a successful [Desktop builds run](https://github.com/raycrews/custom-jigsaws/actions). Extract the GitHub artifact first if it contains another archive.
+Choose your platform on the [GitHub Releases page](https://github.com/raycrews/custom-jigsaws/releases/latest).
 
-* **Windows x64** — Extract `CustomJigsaws-windows-x86_64.zip` and open `CustomJigsaws.exe`. Keep the matching `.pck` in the same directory.
+* **Windows x64** — Download **CustomJigsaws.exe** and double-click it. All game data is inside the EXE.
 * **macOS, Apple silicon and Intel** — Extract `CustomJigsaws-macos-universal.zip` and open `Custom Jigsaws.app`. The app is ad-hoc signed for testing. It has no Apple notarization. See [Godot's macOS export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html) for distribution signing.
 * **Linux x86-64** — Open the Flatpak in a software manager or use the commands below with Flatpak and Flathub configured. The game uses the Freedesktop 25.08 runtime and the desktop file picker. Its only direct access to personal files is read-only access to Pictures.
 
@@ -74,8 +74,8 @@ bash packaging/export.sh
 bash packaging/flatpak.sh
 ```
 
-The scripts put unpackaged files in `build/` and packages in `dist/`. The [workflow](.github/workflows/desktop.yml) verifies download hashes and exercises the desktop exports. For an interactive check, join the two top corners to the top middle piece, move the group, pause, minimize and quit. Move the source picture, open the game, and check that all three pieces still move as one and the clock resumes from the prior session.
+The scripts put intermediate files in `build/` and downloads in `dist/`. The Windows export embeds the PCK and license notices in `dist/CustomJigsaws.exe`. The [workflow](.github/workflows/desktop.yml) verifies download hashes and exercises the desktop exports. For an interactive check, join the two top corners to the top middle piece, move the group, pause, minimize and quit. Move the source picture, open the game, and check that all three pieces still move as one and the clock resumes from the prior session.
 
 ## Credits
 
-Game code is [MIT licensed](LICENSE). [Alpine Lake](docs/ARTWORK.md) is an original generated illustration. DM Sans and Fraunces ship with their SIL Open Font Licenses in `assets/fonts/`. Godot's license and third-party notices are in `packaging/`.
+Game code is [MIT licensed](LICENSE). [Alpine Lake](docs/ARTWORK.md) is an original generated illustration. DM Sans and Fraunces ship with their SIL Open Font Licenses in `assets/fonts/`. Godot's [license](assets/licenses/Godot-LICENSE.txt) and [third-party notices](assets/licenses/Godot-COPYRIGHT.txt) are in `assets/licenses/`.

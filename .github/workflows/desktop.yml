@@ -40,11 +40,20 @@ jobs:
           if grep -E 'SCRIPT ERROR|^ERROR:' "$RUNNER_TEMP/export.log"; then exit 1; fi
           build/linux/custom-jigsaws --headless --quit-after 8 --log-file "$RUNNER_TEMP/game.log"
           if grep -E 'SCRIPT ERROR|^ERROR:' "$RUNNER_TEMP/game.log"; then exit 1; fi
+      - name: Check the embedded Windows license notices
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          exe = Path("dist/CustomJigsaws.exe").read_bytes()
+          for notice in [Path("LICENSE"), *Path("assets/licenses").glob("Godot-*.txt"), *Path("assets/fonts").glob("*-OFL.txt")]:
+              if notice.read_bytes() not in exe:
+                  raise SystemExit(f"Missing notice in CustomJigsaws.exe: {notice}")
+          PY
       - uses: actions/upload-artifact@v7
         with:
           name: Windows
-          path: dist/CustomJigsaws-windows-x86_64.zip
-          compression-level: 0
+          path: dist/CustomJigsaws.exe
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
           name: macOS
@@ -80,17 +89,24 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: Windows
-          path: package
-      - name: Run the packaged Windows game and input tests
+          path: ${{ runner.temp }}/standalone
+      - name: Launch the Windows EXE on its own
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Expand-Archive package/CustomJigsaws-windows-x86_64.zip -DestinationPath package/app
-          $game = Start-Process package/app/CustomJigsaws.exe -ArgumentList "--headless --quit-after 8 --log-file $env:RUNNER_TEMP/windows.log" -Wait -PassThru
+          $folder = Join-Path $env:RUNNER_TEMP 'standalone'
+          $exe = Join-Path $folder 'CustomJigsaws.exe'
+          if (@(Get-ChildItem -Force $folder).Count -ne 1) { throw "Expected only CustomJigsaws.exe" }
+          (Get-FileHash $exe -Algorithm SHA256).Hash
+          $game = Start-Process $exe -WorkingDirectory $folder -ArgumentList "--headless --verbose --quit-after 8 --log-file `"$env:RUNNER_TEMP/windows.log`"" -Wait -PassThru
           if ($game.ExitCode -ne 0) { throw "Windows game failed" }
           $log = Get-Content "$env:RUNNER_TEMP/windows.log"
           $log
-          if ($log -match 'SCRIPT ERROR|^ERROR:') { throw "Windows startup error" }
+          if (!($log -match 'Godot Engine') -or ($log -match 'SCRIPT ERROR|^ERROR:')) { throw "Windows startup error" }
+      - name: Run game and input tests on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
           $zip = "$env:RUNNER_TEMP/godot.zip"
           curl.exe -fsSL --retry 3 -o $zip https://github.com/godotengine/godot-builds/releases/download/4.6.3-stable/Godot_v4.6.3-stable_win64.exe.zip
           if ((Get-FileHash $zip -Algorithm SHA512).Hash -ne 'd44ea7ef5bab754cacd49d581b6062836b2eea12a82e1d183aebfad9cd8c7db2bd82513337bd657d6d2d5c04d46239c0570b029faf1343e81e8a2fa7b85dd83b') { throw "Editor checksum failed" }

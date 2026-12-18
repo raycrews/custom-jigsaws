@@ -11,7 +11,7 @@ root="$work/app"
 install -Dm755 build/linux/custom-jigsaws "$root/files/bin/custom-jigsaws"
 install -Dm644 "packaging/$app.desktop" "$root/files/share/applications/$app.desktop"
 install -Dm644 assets/icon.svg "$root/files/share/icons/hicolor/scalable/apps/$app.svg"
-install -Dm644 -t "$root/files/share/licenses/$app" LICENSE packaging/Godot-*.txt assets/fonts/*-OFL.txt
+install -Dm644 -t "$root/files/share/licenses/$app" LICENSE assets/licenses/Godot-*.txt assets/fonts/*-OFL.txt
 cat > "$root/metadata" <<EOF
 [Application]
 name=$app

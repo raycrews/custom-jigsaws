@@ -32,14 +32,14 @@ Choose your platform on the [GitHub Releases page](https://github.com/raycrews/c
 
 * **Windows x64** — Download **CustomJigsaws.exe** and double-click it. All game data is inside the EXE. The executable is unsigned.
 * **macOS, Apple silicon and Intel** — Extract `CustomJigsaws-macos-universal.zip` and open `Custom Jigsaws.app`. The app is ad-hoc signed for testing. It has no Apple notarization. See [Godot's macOS export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html) for distribution signing.
-* **Linux x86-64** — Open the Flatpak in a software manager or use the commands below with Flatpak and Flathub configured. The game uses the Freedesktop 25.08 runtime and the desktop file picker. Its only direct access to personal files is read-only access to Pictures.
+* **Linux x86-64** — Download [CustomJigsaws-linux-x86_64.flatpak](https://github.com/raycrews/custom-jigsaws/releases/download/v0.4.0/CustomJigsaws-linux-x86_64.flatpak). With Flatpak and Flathub configured, run these commands from the folder where you saved the file.
 
 ```sh
 flatpak install --user ./CustomJigsaws-linux-x86_64.flatpak
-flatpak run io.github.raycrews.CustomPuzzles
+flatpak run io.github.raycrews.CustomJigsaws
 ```
 
-The game appears as **Custom Jigsaws** in your applications menu. The launch command uses the original Flatpak ID, `io.github.raycrews.CustomPuzzles`, so existing installations can update in place and keep their saved puzzles.
+You can also launch **Custom Jigsaws** from your applications menu. The Flatpak uses the Freedesktop 25.08 runtime and the desktop file picker. It has read-only access to Pictures.
 
 ## Local saves
 
@@ -47,13 +47,13 @@ The game works offline. One active puzzle includes a PNG copy of the photo, the 
 
 The timer runs while the table is active. It stops for help, setup, pause, minimization, focus loss and completion. The game saves at the start, on every drop, on pause or focus loss, every 15 seconds during play and on normal exit. A checksum protects each checkpoint and the previous checkpoint provides recovery. Two alternating photo slots can retain the preceding picture. To clear all local puzzles and picture copies, close the game and remove its `table` folder.
 
-New installations use the folders below. If you played Custom Puzzles before the rename, the game continues to use the existing `Custom Puzzles/table` folder. The macOS and Flatpak identifiers stay the same so installed versions can update in place.
+New installations use the folders below. On Windows and macOS, the game also recognizes an existing `Custom Puzzles/table` folder. On Linux, the renamed Flatpak has its own save folder. A puzzle from an earlier Flatpak installation stays in the old folder.
 
 | Platform | Save folder |
 | --- | --- |
 | Windows | `%APPDATA%\Godot\app_userdata\Custom Jigsaws\table` |
 | macOS | `~/Library/Application Support/Godot/app_userdata/Custom Jigsaws/table` |
-| Linux Flatpak | `~/.var/app/io.github.raycrews.CustomPuzzles/data/godot/app_userdata/Custom Jigsaws/table` |
+| Linux Flatpak | `~/.var/app/io.github.raycrews.CustomJigsaws/data/godot/app_userdata/Custom Jigsaws/table` |
 
 ## Develop and test
 

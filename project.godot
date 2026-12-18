@@ -1,0 +1,29 @@
+; Godot 4 project
+config_version=5
+
+[application]
+
+config/name="Custom Puzzles"
+config/version="0.1.0"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+config/icon="res://assets/icon.svg"
+boot_splash/bg_color=Color(0.0588, 0.196, 0.196, 1)
+boot_splash/show_image=false
+run/max_fps=90
+
+[display]
+
+window/size/viewport_width=1260
+window/size/viewport_height=780
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/dpi/allow_hidpi=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.0588, 0.196, 0.196, 1)
+textures/vram_compression/import_etc2_astc=true

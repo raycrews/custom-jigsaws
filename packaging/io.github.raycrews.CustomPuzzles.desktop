@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Custom Puzzles
+Comment=Turn a favorite picture into a jigsaw puzzle
+Exec=custom-puzzles
+Icon=io.github.raycrews.CustomPuzzles
+Categories=Game;LogicGame;
+Terminal=false
+StartupNotify=true

@@ -30,7 +30,7 @@ Make a jigsaw from a favorite photo and put it together anywhere on the table. S
 
 Choose your platform on the [GitHub Releases page](https://github.com/raycrews/custom-jigsaws/releases/latest).
 
-* **Windows x64** — Download **CustomJigsaws.exe** and double-click it. All game data is inside the EXE.
+* **Windows x64** — Download **CustomJigsaws.exe** and double-click it. All game data is inside the EXE. The executable is unsigned.
 * **macOS, Apple silicon and Intel** — Extract `CustomJigsaws-macos-universal.zip` and open `Custom Jigsaws.app`. The app is ad-hoc signed for testing. It has no Apple notarization. See [Godot's macOS export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html) for distribution signing.
 * **Linux x86-64** — Open the Flatpak in a software manager or use the commands below with Flatpak and Flathub configured. The game uses the Freedesktop 25.08 runtime and the desktop file picker. Its only direct access to personal files is read-only access to Pictures.
 
@@ -39,7 +39,7 @@ flatpak install --user ./CustomJigsaws-linux-x86_64.flatpak
 flatpak run io.github.raycrews.CustomPuzzles
 ```
 
-These are private test builds. Windows code signing is also pending.
+The game appears as **Custom Jigsaws** in your applications menu. The launch command uses the original Flatpak ID, `io.github.raycrews.CustomPuzzles`, so existing installations can update in place and keep their saved puzzles.
 
 ## Local saves
 

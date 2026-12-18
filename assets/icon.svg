@@ -1,5 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<rect width="256" height="256" rx="56" fill="#103b39"/>
-<g transform="rotate(-12 128 128)">
-  <path fill="#f8c465" d="M59 80Q59 68 71 68H104C116 68 101 49 110 37C119 24 143 27 148 41C154 57 138 68 153 68H178Q190 68 190 80V106C190 120 204 104 218 112C234 121 232 145 217 151C201 157 190 142 190 157V187Q190 199 178 199H148C135 199 151 184 144 170C136 154 114 155 105 169C96 183 113 199 98 199H71Q59 199 59 187V157C59 143 72 158 87 151C103 143 102 119 87 112C71 105 59 120 59 105Z"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1024" height="1024">
+  <title>Custom Jigsaws</title>
+  <defs>
+    <linearGradient id="gold" x1="25%" y1="0%" x2="75%" y2="100%">
+      <stop stop-color="#ffec95"/>
+      <stop offset=".62" stop-color="#ffbf3f"/>
+      <stop offset="1" stop-color="#f49b27"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="25%" y1="0%" x2="75%" y2="100%">
+      <stop stop-color="#ff9982"/>
+      <stop offset=".62" stop-color="#fa6049"/>
+      <stop offset="1" stop-color="#dc3754"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="25%" y1="0%" x2="75%" y2="100%">
+      <stop stop-color="#82ccff"/>
+      <stop offset=".62" stop-color="#459af4"/>
+      <stop offset="1" stop-color="#4162dd"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="25%" y1="0%" x2="75%" y2="100%">
+      <stop stop-color="#88f2cf"/>
+      <stop offset=".62" stop-color="#23d3ad"/>
+      <stop offset="1" stop-color="#099f8c"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#103938" stroke-width="5.5" stroke-linejoin="round">
+    <path fill="url(#gold)" d="M128 14 L128 51 C128 58 133 58 138 55 C153 47 164 57 164 71 C164 85 153 95 138 87 C133 84 128 84 128 91 L128 128 L91 128 C84 128 84 123 87 118 C95 103 85 92 71 92 C57 92 47 103 55 118 C58 123 58 128 51 128 L14 128 L14 74 C14 32 32 14 74 14 Z"/>
+    <path fill="url(#coral)" d="M242 128 L205 128 C198 128 198 133 201 138 C209 153 199 164 185 164 C171 164 161 153 169 138 C172 133 172 128 165 128 L128 128 L128 91 C128 84 133 84 138 87 C153 95 164 85 164 71 C164 57 153 47 138 55 C133 58 128 58 128 51 L128 14 L182 14 C224 14 242 32 242 74 Z"/>
+    <path fill="url(#blue)" d="M128 242 L128 205 C128 198 123 198 118 201 C103 209 92 199 92 185 C92 171 103 161 118 169 C123 172 128 172 128 165 L128 128 L165 128 C172 128 172 133 169 138 C161 153 171 164 185 164 C199 164 209 153 201 138 C198 133 198 128 205 128 L242 128 L242 182 C242 224 224 242 182 242 Z"/>
+    <path fill="url(#jade)" d="M14 128 L51 128 C58 128 58 123 55 118 C47 103 57 92 71 92 C85 92 95 103 87 118 C84 123 84 128 91 128 L128 128 L128 165 C128 172 123 172 118 169 C103 161 92 171 92 185 C92 199 103 209 118 201 C123 198 128 198 128 205 L128 242 L74 242 C32 242 14 224 14 182 Z"/>
+  </g>
+</svg>

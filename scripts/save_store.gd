@@ -11,8 +11,18 @@ var title := ""
 var recovered := false
 
 
-func _init(path: String = "user://table") -> void:
-	folder = ProjectSettings.globalize_path(path)
+func _init(path: String = "") -> void:
+	folder = table_folder(OS.get_user_data_dir()) if path.is_empty() else ProjectSettings.globalize_path(path)
+
+
+static func table_folder(data_dir: String) -> String:
+	# Godot derives user:// from the game title. Reuse existing tables in
+	# place so upgrades preserve both checkpoints and the player's photos.
+	var current := data_dir.path_join("table")
+	var legacy := data_dir.get_base_dir().path_join("Custom Puzzles/table")
+	if not DirAccess.dir_exists_absolute(current) and DirAccess.dir_exists_absolute(legacy):
+		return legacy
+	return current
 
 
 func _path(file: String) -> String:

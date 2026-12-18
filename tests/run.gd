@@ -27,6 +27,7 @@ func _run() -> void:
 		base = ProjectSettings.globalize_path("user://")
 	folder = base.path_join("test-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
 	check(DirAccess.make_dir_recursive_absolute(folder) == OK, "create isolated save folder")
+	_branding()
 	_rules()
 	_rotations()
 	_scale()
@@ -35,8 +36,22 @@ func _run() -> void:
 	for file in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(file))
 	DirAccess.remove_absolute(folder)
-	print("Custom Puzzles checks: %d, failures: %d" % [checks, failures])
+	print("Custom Jigsaws checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)
+
+
+func _branding() -> void:
+	check(ProjectSettings.get_setting("application/config/name") == "Custom Jigsaws", "new game title")
+	var data := folder.path_join("Custom Jigsaws")
+	var current := data.path_join("table")
+	var legacy := folder.path_join("Custom Puzzles/table")
+	check(Store.table_folder(data) == current, "new installations use the new game name")
+	check(DirAccess.make_dir_recursive_absolute(legacy) == OK, "create legacy save fixture")
+	check(Store.table_folder(data) == legacy, "upgrades use the original table")
+	check(DirAccess.make_dir_recursive_absolute(current) == OK, "create current save fixture")
+	check(Store.table_folder(data) == current, "current table takes priority")
+	for path in [current, data, legacy, legacy.get_base_dir()]:
+		DirAccess.remove_absolute(path)
 
 
 func _make(grid: Vector2i, pixels: Vector2i) -> Puzzle:

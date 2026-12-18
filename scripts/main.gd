@@ -86,10 +86,12 @@ func _make_header() -> void:
 	var logo := TextureRect.new()
 	logo.texture = preload("res://assets/icon.svg")
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(logo)
 	Style.place(logo, 41, 23, 48, 48)
-	Style.place(ui.label(self, "Custom Puzzles", 28, Style.CREAM, 600, true), 100, 22, 250, 50)
+	var title := ProjectSettings.get_setting("application/config/name") as String
+	Style.place(ui.label(self, title, 28, Style.CREAM, 600, true), 100, 22, 270, 50)
 
 
 func _make_toolbar() -> void:

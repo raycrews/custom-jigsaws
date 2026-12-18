@@ -1,6 +1,6 @@
 # Alpine Lake
 
-The included [sample picture](../assets/alpine.png) was created with the built-in OpenAI image generation tool for Custom Puzzles. It uses no player photos. The game draws the interlocking cuts over the picture at runtime.
+The included [sample picture](../assets/alpine.png) was created with the built-in OpenAI image generation tool for Custom Jigsaws. It uses no player photos. The game draws the interlocking cuts over the picture at runtime.
 
 ## Generation prompt
 

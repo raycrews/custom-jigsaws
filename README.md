@@ -1,8 +1,8 @@
-# Custom Puzzles
+# Custom Jigsaws
 
 Make a jigsaw from a favorite photo and put it together anywhere on the table. Start with the six-piece Alpine Lake puzzle or choose a JPEG, PNG or WebP. Drop a picture into the window to change it. Set each dimension from 1 to 30 for a total of 2 to 900 pieces.
 
-![Custom Puzzles with the six-piece Alpine Lake preview](docs/setup.png)
+![Custom Jigsaws with the six-piece Alpine Lake preview](docs/setup.png)
 
 ## Play
 
@@ -30,12 +30,12 @@ Make a jigsaw from a favorite photo and put it together anywhere on the table. S
 
 Download a package from a successful [Desktop builds run](https://github.com/raycrews/custom-puzzles/actions). Extract the GitHub artifact first if it contains another archive.
 
-* **Windows x64** — Extract `CustomPuzzles-windows-x86_64.zip` and open `CustomPuzzles.exe`. Keep the matching `.pck` in the same directory.
-* **macOS, Apple silicon and Intel** — Extract `CustomPuzzles-macos-universal.zip` and open `Custom Puzzles.app`. The app is ad-hoc signed for testing. It has no Apple notarization. See [Godot's macOS export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html) for distribution signing.
+* **Windows x64** — Extract `CustomJigsaws-windows-x86_64.zip` and open `CustomJigsaws.exe`. Keep the matching `.pck` in the same directory.
+* **macOS, Apple silicon and Intel** — Extract `CustomJigsaws-macos-universal.zip` and open `Custom Jigsaws.app`. The app is ad-hoc signed for testing. It has no Apple notarization. See [Godot's macOS export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html) for distribution signing.
 * **Linux x86-64** — Open the Flatpak in a software manager or use the commands below with Flatpak and Flathub configured. The game uses the Freedesktop 25.08 runtime and the desktop file picker. Its only direct access to personal files is read-only access to Pictures.
 
 ```sh
-flatpak install --user ./CustomPuzzles-linux-x86_64.flatpak
+flatpak install --user ./CustomJigsaws-linux-x86_64.flatpak
 flatpak run io.github.raycrews.CustomPuzzles
 ```
 
@@ -47,11 +47,13 @@ The game works offline. One active puzzle includes a PNG copy of the photo, the 
 
 The timer runs while the table is active. It stops for help, setup, pause, minimization, focus loss and completion. The game saves at the start, on every drop, on pause or focus loss, every 15 seconds during play and on normal exit. A checksum protects each checkpoint and the previous checkpoint provides recovery. Two alternating photo slots can retain the preceding picture. To clear all local puzzles and picture copies, close the game and remove its `table` folder.
 
+New installations use the folders below. If you played Custom Puzzles before the rename, the game continues to use the existing `Custom Puzzles/table` folder. The macOS and Flatpak identifiers stay the same so installed versions can update in place.
+
 | Platform | Save folder |
 | --- | --- |
-| Windows | `%APPDATA%\Godot\app_userdata\Custom Puzzles\table` |
-| macOS | `~/Library/Application Support/Godot/app_userdata/Custom Puzzles/table` |
-| Linux Flatpak | `~/.var/app/io.github.raycrews.CustomPuzzles/data/godot/app_userdata/Custom Puzzles/table` |
+| Windows | `%APPDATA%\Godot\app_userdata\Custom Jigsaws\table` |
+| macOS | `~/Library/Application Support/Godot/app_userdata/Custom Jigsaws/table` |
+| Linux Flatpak | `~/.var/app/io.github.raycrews.CustomPuzzles/data/godot/app_userdata/Custom Jigsaws/table` |
 
 ## Develop and test
 

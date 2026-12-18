@@ -184,7 +184,7 @@ func new_puzzle() -> void:
 	board.finish_drag()
 	_switch("setup")
 	save()
-	setup.show_setup(model != null)
+	setup.show_setup(model != null, model.random_rotation if model else true)
 
 
 func start(image: Image, title: String, grid: Vector2i, seed_value: int, random_rotation: bool) -> void:

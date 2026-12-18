@@ -193,7 +193,17 @@ func _test_rotation_choice() -> void:
 	check(puzzle.turns[0] == 2, "R still rotates after an upright deal")
 	check(Store.new(folder).resume().puzzle.turns == puzzle.turns, "upright deal saves manual turns")
 	game.new_puzzle()
-	check(checkbox.button_pressed, "next new puzzle defaults to checked")
+	check(not checkbox.button_pressed, "next puzzle remembers upright start despite manual turns")
+	_click(checkbox)
+	_click(game.setup.back_button)
+	game.new_puzzle()
+	check(not checkbox.button_pressed, "canceling setup keeps the last started choice")
+	game.free()
+	_open()
+	game.new_puzzle()
+	checkbox = game.setup.rotate_pieces
+	check(not checkbox.button_pressed, "unchecked choice survives restart")
+	_click(checkbox)
 	game.setup._adjust(0, -1)
 	print("Checked rotation option, upright deal and both manual controls")
 
@@ -301,6 +311,10 @@ func _play() -> void:
 	game._tick()
 	check(p.elapsed == stopped, "completion stops clock")
 	game.free()
+	_open()
+	game.new_puzzle()
+	check(game.setup.rotate_pieces.button_pressed, "rechecking survives completion and restart")
+	game.free()
 	print("Checked pointer input, timer, close, moved photo, reopen, and completed game")
 
 
@@ -316,6 +330,7 @@ func _recovery() -> void:
 	check(store.checkpoint(recovered.puzzle), "save after recovery")
 	check(not Store.new(folder).resume().is_empty(), "replacement is readable")
 	var old := recovered.puzzle.snapshot() as Dictionary
+	old.erase("random_rotation")
 	old.erase("turns")
 	old.merge({"version": 1, "name": store.title, "photo": store.photo})
 	var bytes := var_to_bytes(old)

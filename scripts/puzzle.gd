@@ -20,6 +20,8 @@ var count: int
 var membership: PackedInt32Array
 var offsets := {}
 var turns := {}
+# The setup choice stays fixed even as the player rotates and joins pieces.
+var random_rotation := true
 var order: Array[int] = []
 var elapsed := 0.0
 var zoom := 1.0
@@ -33,7 +35,8 @@ func _init(dimensions: Vector2i, pixels: Vector2i) -> void:
 	cuts = Cuts.new(grid, size)
 
 
-func deal(rng: RandomNumberGenerator, aspect: float, random_rotation := true) -> void:
+func deal(rng: RandomNumberGenerator, aspect: float, rotate_on_start := true) -> void:
+	random_rotation = rotate_on_start
 	cuts.randomize_edges(rng)
 	membership.resize(count)
 	for i in count:
@@ -175,7 +178,7 @@ func snapshot() -> Dictionary:
 	return {
 		"grid": grid, "horizontal": cuts.horizontal, "vertical": cuts.vertical,
 		"membership": membership, "offsets": offsets, "turns": turns, "order": order,
-		"elapsed": elapsed, "zoom": zoom, "center": center
+		"elapsed": elapsed, "zoom": zoom, "center": center, "random_rotation": random_rotation
 	}
 
 
@@ -221,6 +224,8 @@ func restore(state: Dictionary) -> bool:
 	membership = state.membership
 	offsets = state.offsets
 	turns = state.turns
+	# Older saves contain the current angles only. Default to checked for those.
+	random_rotation = state.random_rotation if state.get("random_rotation") is bool else true
 	order.assign(state.order)
 	elapsed = state.elapsed
 	zoom = state.zoom

@@ -109,9 +109,9 @@ func _stepper(axis: int, caption_text: String, x: int) -> void:
 	steppers.append([minus, value, plus])
 
 
-func show_setup(can_cancel: bool) -> void:
+func show_setup(can_cancel: bool, random_rotation: bool) -> void:
 	show()
-	rotate_pieces.button_pressed = true
+	rotate_pieces.button_pressed = random_rotation
 	back_button.visible = can_cancel
 	note.visible = can_cancel
 	if not picture:

@@ -28,7 +28,7 @@ Make a jigsaw from a favorite photo and put it together anywhere on the table. S
 
 ## Desktop builds
 
-Download a package from a successful [Desktop builds run](https://github.com/raycrews/custom-puzzles/actions). Extract the GitHub artifact first if it contains another archive.
+Download a package from a successful [Desktop builds run](https://github.com/raycrews/custom-jigsaws/actions). Extract the GitHub artifact first if it contains another archive.
 
 * **Windows x64** — Extract `CustomJigsaws-windows-x86_64.zip` and open `CustomJigsaws.exe`. Keep the matching `.pck` in the same directory.
 * **macOS, Apple silicon and Intel** — Extract `CustomJigsaws-macos-universal.zip` and open `Custom Jigsaws.app`. The app is ad-hoc signed for testing. It has no Apple notarization. See [Godot's macOS export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html) for distribution signing.
